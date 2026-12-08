@@ -1,0 +1,22 @@
+# Step 3 - Canary rollout
+# Same InferenceService, new model (model-2). With canaryTrafficPercent: 20
+# KServe/Knative keeps the previous revision and splits traffic 80% / 20%.
+#   promote : remove canaryTrafficPercent (see 03-sklearn-iris-promoted.yaml)
+#   rollback: set canaryTrafficPercent: 0
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: sklearn-iris
+spec:
+  predictor:
+    canaryTrafficPercent: 20
+    minReplicas: 1
+    maxReplicas: 3
+    model:
+      modelFormat:
+        name: sklearn
+      protocolVersion: v2
+      storageUri: gs://kfserving-examples/models/sklearn/1.0/model-2
+      resources:
+        requests: {cpu: 100m, memory: 256Mi}
+        limits: {cpu: "1", memory: 512Mi}

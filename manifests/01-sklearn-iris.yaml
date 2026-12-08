@@ -1,0 +1,19 @@
+# Step 2 - Deploy the sklearn-iris InferenceService (model v1)
+# Serves both the V1 (/v1/models/<name>:predict) and the
+# V2 / Open Inference Protocol (/v2/models/<name>/infer) REST endpoints.
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: sklearn-iris
+spec:
+  predictor:
+    minReplicas: 1
+    maxReplicas: 3
+    model:
+      modelFormat:
+        name: sklearn
+      protocolVersion: v2        # enables /v2/... ; /v1/... keeps working on the KServe sklearn server
+      storageUri: gs://kfserving-examples/models/sklearn/1.0/model
+      resources:
+        requests: {cpu: 100m, memory: 256Mi}
+        limits: {cpu: "1", memory: 512Mi}

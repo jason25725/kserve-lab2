@@ -1,0 +1,18 @@
+# Bonus - GitOps: this file is the desired state that Argo CD syncs into namespace lab2-gitops.
+# Promote a new model by editing storageUri (e.g. .../model-2), commit, push -> Argo CD syncs.
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: sklearn-iris-gitops
+spec:
+  predictor:
+    minReplicas: 1
+    maxReplicas: 2
+    model:
+      modelFormat:
+        name: sklearn
+      protocolVersion: v2
+      storageUri: gs://kfserving-examples/models/sklearn/1.0/model
+      resources:
+        requests: {cpu: 100m, memory: 256Mi}
+        limits: {cpu: "1", memory: 512Mi}

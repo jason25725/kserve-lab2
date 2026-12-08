@@ -1,0 +1,22 @@
+# Bonus - Argo CD Application: syncs gitops/sklearn-iris from this repo into namespace lab2-gitops.
+# scripts/05-argocd.sh replaces REPO_URL with this repository's URL before applying.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: sklearn-iris-gitops
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: REPO_URL
+    targetRevision: main
+    path: gitops/sklearn-iris
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: lab2-gitops
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

@@ -1,0 +1,17 @@
+# Step 3 - Promote the canary: canaryTrafficPercent removed -> 100% to model-2
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: sklearn-iris
+spec:
+  predictor:
+    minReplicas: 1
+    maxReplicas: 3
+    model:
+      modelFormat:
+        name: sklearn
+      protocolVersion: v2
+      storageUri: gs://kfserving-examples/models/sklearn/1.0/model-2
+      resources:
+        requests: {cpu: 100m, memory: 256Mi}
+        limits: {cpu: "1", memory: 512Mi}
