@@ -25,20 +25,23 @@ manifests/
   01-sklearn-iris.yaml            # Step 2 InferenceService（model v1，V1+V2 protocol）
   02-sklearn-iris-canary.yaml     # Step 3 Canary：model-2，canaryTrafficPercent: 20
   03-sklearn-iris-promoted.yaml   # Step 3 Promote：移除 canaryTrafficPercent → 100% model-2
-  04-sklearn-iris-autoscale.yaml  # Step 4 Autoscaling：concurrency target 1，0–5 replicas
+  04-sklearn-iris-autoscale.yaml  # Step 4 Autoscaling：concurrency target 1，1–5 replicas
 test-data/
   iris-input.json                 # V1 request body
   iris-input-v2.json              # V2 (Open Inference Protocol) request body
 scripts/
   common.sh                       # 共用變數、port-forward、等待 rollout
   00-install-tools.sh             # docker / kind / kubectl / helm / hey
-  01-setup-cluster.sh             # kind cluster + KServe（serverless）
+  01-setup-cluster.sh             # kind cluster + KServe（serverless），含 Istio / leader election 等修正
   02-deploy-and-infer.sh          # 部署 + V1/V2 推論
   03-canary.sh                    # Canary 80/20 + 每個 revision 的請求數統計 + promote
   04-autoscale.sh                 # hey 負載測試 + replica 數量紀錄
   05-argocd.sh                    # Bonus：Argo CD 同步 InferenceService
   99-cleanup.sh                   # 刪除 kind cluster
-tools/loadgen.py                  # hey 的 Python 替代品
+  image-pull-helper.sh            # 慢速網路：主機下載映像檔後匯入 kind 節點
+tools/
+  loadgen.py                      # hey 的 Python 替代品
+  log2png.py                      # 將 results/ 的終端機輸出轉成截圖
 gitops/sklearn-iris/              # Bonus：Argo CD 追蹤的 InferenceService
 argocd/application.yaml           # Bonus：Argo CD Application
 results/                          # 各步驟執行輸出 log
@@ -97,7 +100,7 @@ curl -H "Host: ${SERVICE_HOSTNAME}" -H "Content-Type: application/json" \
 ### Step 3 – Autoscaling
 
 ```bash
-./scripts/04-autoscale.sh          # DURATION=60s CONCURRENCY=20
+./scripts/04-autoscale.sh          # DURATION=90s CONCURRENCY=20
 # 另開一個 terminal 截圖用：kubectl get pods -n lab2 -w
 ```
 
@@ -136,7 +139,7 @@ Argo CD Application（`argocd/application.yaml`）追蹤本 repo 的 `gitops/skl
 | Bonus：Argo CD v3.6.2 | Application `sklearn-iris-gitops` **Synced / Healthy**，isvc `READY=True`，推論 `{"predictions":[1,1]}`（[log](results/05-argocd.log)） |
 | Autoscaling（90s，concurrency 20） | Ready replicas **1 → 5 → 1**；5019 個請求全部 HTTP 200，約 54 req/s（[log](results/04-autoscale.log)、[hey](results/04-hey-report.txt)） |
 
-> 為了確保截圖可讀性，截圖由 [`tools/log2png.py`](tools/log2png.py) 將 `results/` 中的實際終端機輸出轉成圖片（未修改內容）。
+> 為了確保截圖可讀性，終端機截圖（1–4 及 `05-argocd-synced.png`）由 [`tools/log2png.py`](tools/log2png.py) 將 `results/` 中的實際終端機輸出轉成圖片（未修改內容）；Argo CD 網頁介面（`05b`、`05c`）為瀏覽器實際截圖。
 
 ### 1. KServe Deployment（READY=True）
 ![isvc ready](screenshots/01-isvc-ready.png)
@@ -180,6 +183,7 @@ Application 列表：Source 為 `https://github.com/jason25725/kserve-lab2.git/g
 | `protocolVersion: v2` 的 isvc 一直沒 Ready | 未指定 runtime 時 KServe 改選 MLServer（數 GB 映像檔） | 指定 `runtime: kserve-sklearnserver`（同時支援 V1/V2） |
 | V1 curl 回 `Expected 2D array, got scalar array` | 少了 `Content-Type: application/json` | 加上 header |
 | Argo CD `ComparisonError ... lookup argocd-repo-server ... i/o timeout` | 節點負載高時叢集內 DNS 查詢逾時 | application controller 改用 repo-server 的 ClusterIP（`ARGOCD_APPLICATION_CONTROLLER_REPO_SERVER`，已寫入 `05-argocd.sh`） |
+| 安裝 Istio 時 `istio-release.storage.googleapis.com/charts ... 403 Forbidden` | Istio 的 Google 下載點（含 gcr.io OCI chart）拒絕未驗證請求 | 改從 GitHub release（`istio-1.27.1-linux-amd64.tar.gz`）內附的 chart 安裝同版本 Istio（已寫入 `01-setup-cluster.sh`，下載點不可用時自動切換） |
 | istiod 無法排程 | 預設 memory request 2Gi | `ISTIOD_EXTRA_ARGS` 降為 256Mi |
 
 ```bash
