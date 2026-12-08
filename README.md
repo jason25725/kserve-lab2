@@ -154,7 +154,15 @@ Argo CD Application（`argocd/application.yaml`）追蹤本 repo 的 `gitops/skl
 ### Bonus：Argo CD（GitOps 同步 InferenceService）
 ![argocd](screenshots/05-argocd-synced.png)
 
-Argo CD 網頁介面（瀏覽器實際截圖）：Application `Synced` / `Healthy`，資源樹中可見由 Git 同步的 InferenceService 及其 Knative 資源。
+Argo CD 網頁介面（瀏覽器實際截圖）：
+
+Application 列表：Source 為 `https://github.com/jason25725/kserve-lab2.git/gitops/sklearn-iris`（branch `main`），Destination `in-cluster/lab2-gitops`，狀態 Healthy / Synced。
+
+![argocd apps list](screenshots/05c-argocd-apps-list.png)
+
+![argocd apps tile](screenshots/05c-argocd-apps.png)
+
+資源樹：Git 中只有一個 InferenceService，KServe / Knative 依它自動產生 Service、VirtualService、Knative Service、Configuration、Route，Argo CD 追蹤全部資源的健康狀態。
 
 ![argocd ui](screenshots/05b-argocd-ui.png)
 

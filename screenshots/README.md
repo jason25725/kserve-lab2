@@ -11,3 +11,5 @@
 | `04b-autoscale-report.png` | 5019 個請求全部 HTTP 200、最終 KPA 狀態 | `results/04-autoscale.log` |
 | `05-argocd-synced.png` | （Bonus）Argo CD Application `Synced / Healthy`、isvc `READY=True`、推論 `[1,1]` | `results/05-argocd.log` |
 | `05b-argocd-ui.png` | （Bonus）Argo CD 網頁介面：Synced / Healthy 與資源樹（瀏覽器實際截圖） | Argo CD UI |
+| `05c-argocd-apps-list.png` | （Bonus）Argo CD 列表檢視：完整 Source（repo + path）、Destination、Healthy / Synced（瀏覽器實際截圖） | Argo CD UI |
+| `05c-argocd-apps.png` | （Bonus）Argo CD 卡片檢視：Repository、Path、Status（瀏覽器實際截圖） | Argo CD UI |
