@@ -8,8 +8,15 @@ N="${N:-100}"
 PROMOTE="${PROMOTE:-true}"
 
 banner "Apply canary (model-2, canaryTrafficPercent: 20)"
-run kubectl apply -n "${NS}" -f "${REPO_ROOT}/manifests/02-sklearn-iris-canary.yaml"
-wait_isvc_rollout sklearn-iris
+# revision serving before the canary (only wait for a new one if the canary isn't fully rolled out yet)
+OLD_REV=""
+live_uri=$(kubectl get isvc sklearn-iris -n "${NS}" -o jsonpath='{.spec.predictor.model.storageUri}')
+created=$(kubectl get isvc sklearn-iris -n "${NS}" -o jsonpath='{.status.components.predictor.latestCreatedRevision}')
+if [[ "${live_uri}" != *model-2 || "${created}" != "$(current_revision sklearn-iris)" ]]; then
+  OLD_REV=$(current_revision sklearn-iris)
+fi
+apply_retry -n "${NS}" -f "${REPO_ROOT}/manifests/02-sklearn-iris-canary.yaml"
+wait_isvc_rollout sklearn-iris "${OLD_REV}"
 run kubectl get isvc sklearn-iris -n "${NS}"
 run kubectl get revisions -n "${NS}" -l serving.knative.dev/configuration=sklearn-iris-predictor
 run kubectl get pods -n "${NS}" -l serving.kserve.io/inferenceservice=sklearn-iris
@@ -38,7 +45,7 @@ revs=$(kubectl get revisions -n "${NS}" -l serving.knative.dev/configuration=skl
 for rev in ${revs}; do
   c=$(kubectl logs -n "${NS}" -l "serving.knative.dev/revision=${rev}" -c kserve-container \
         --since-time="${START}" --tail=-1 --max-log-requests=10 2>/dev/null \
-      | grep -c 'POST /v1/models/sklearn-iris:predict' || true)
+      | grep -cE 'POST /v1/models/sklearn-iris(:|%3A)predict' || true)
   counts[$rev]=$c
   total=$((total + c))
 done
@@ -57,8 +64,8 @@ fi
 
 if [[ "${PROMOTE}" == "true" ]]; then
   banner "Promote: remove canaryTrafficPercent -> 100% to model-2"
-  run kubectl apply -n "${NS}" -f "${REPO_ROOT}/manifests/03-sklearn-iris-promoted.yaml"
-  sleep 5
+  apply_retry -n "${NS}" -f "${REPO_ROOT}/manifests/03-sklearn-iris-promoted.yaml"
+  sleep 10
   wait_isvc_rollout sklearn-iris
   run kubectl get isvc sklearn-iris -n "${NS}"
   run kubectl get revisions -n "${NS}" -l serving.knative.dev/configuration=sklearn-iris-predictor

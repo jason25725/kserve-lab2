@@ -1,0 +1,14 @@
+
+[1;33m==== Promote: remove canaryTrafficPercent -> 100% to model-2 ====[0m
+
+[1;36m$ kubectl apply -n lab2 -f manifests/03-sklearn-iris-promoted.yaml[0m
+inferenceservice.serving.kserve.io/sklearn-iris configured
+
+[1;36m$ kubectl get isvc sklearn-iris -n lab2[0m
+NAME           URL                                    READY   PREV   LATEST   PREVROLLEDOUTREVISION   LATESTREADYREVISION            AGE
+sklearn-iris   http://sklearn-iris.lab2.example.com   True           100                              sklearn-iris-predictor-00002   10m
+
+[1;36m$ kubectl get revisions -n lab2[0m
+NAME                           CONFIG NAME              GENERATION   READY   REASON   ACTUAL REPLICAS   DESIRED REPLICAS
+sklearn-iris-predictor-00001   sklearn-iris-predictor   1            True             1                 1
+sklearn-iris-predictor-00002   sklearn-iris-predictor   2            True             1                 1

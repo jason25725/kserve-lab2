@@ -101,9 +101,12 @@ curl -H "Host: ${SERVICE_HOSTNAME}" -H "Content-Type: application/json" \
 # 另開一個 terminal 截圖用：kubectl get pods -n lab2 -w
 ```
 
-`sklearn-iris-autoscale` 設定 `scaleMetric: concurrency`、`scaleTarget: 1`、`minReplicas: 0`、`maxReplicas: 5`。
-腳本以 `hey -z 60s -c 20` 產生負載，每 3 秒紀錄 Knative KPA 的 DESIRED / ACTUAL 與 Running pod 數，
-負載結束後再觀察 90 秒的 scale-down（最後 scale to zero）。
+`sklearn-iris-autoscale` 設定 `scaleMetric: concurrency`、`scaleTarget: 1`、`minReplicas: 1`、`maxReplicas: 5`。
+腳本先送一個 warm-up 請求，再以 `hey -z 90s -c 20 -t 60` 產生負載，每 3 秒紀錄 Knative KPA 的
+DESIRED / ACTUAL 以及 pod 數與 Ready pod 數，負載結束後再觀察 90 秒的 scale-down。
+
+> `minReplicas: 0`（scale-to-zero）也能運作，但在這台筆電的 kind 節點上從 0 冷啟動 5 個 pod 約需 2 分鐘，
+> 超過 `hey` 的請求逾時，因此負載測試改為保留 1 個 warm pod。
 
 ### Bonus – Argo CD
 
@@ -123,6 +126,15 @@ Argo CD Application（`argocd/application.yaml`）追蹤本 repo 的 `gitops/skl
 
 ## 執行結果
 
+| 項目 | 結果 |
+|---|---|
+| InferenceService | `sklearn-iris` `READY=True`（[log](results/02-deploy-and-infer.log)） |
+| V1 `POST /v1/models/sklearn-iris:predict` | `{"predictions":[1,1]}` |
+| V2 `POST /v2/models/sklearn-iris/infer` | `outputs: [{"name":"output-0","datatype":"INT32","shape":[2],"data":[1,1]}]` |
+| Canary（`canaryTrafficPercent: 20`，100 個請求） | `PREV 80 / LATEST 20`；revision 00001（model）**78** 個、00002（model-2）**22** 個（[log](results/03-canary.log)） |
+| Promote | 移除 `canaryTrafficPercent` → 100% 到 00002（[log](results/03-canary-promote.log)） |
+| Autoscaling（90s，concurrency 20） | Ready replicas **1 → 5 → 1**；5019 個請求全部 HTTP 200，約 54 req/s（[log](results/04-autoscale.log)、[hey](results/04-hey-report.txt)） |
+
 ### 1. KServe Deployment（READY=True）
 ![isvc ready](screenshots/01-isvc-ready.png)
 
@@ -141,6 +153,17 @@ Argo CD Application（`argocd/application.yaml`）追蹤本 repo 的 `gitops/skl
 完整文字輸出見 [`results/`](results/)。
 
 ## Troubleshooting
+
+實作中遇到的問題與解法（8 GB RAM 筆電 + WSL2 + kind）：
+
+| 問題 | 原因 | 解法 |
+|---|---|---|
+| Knative pod 卡在 `ErrImagePull` / `ContainerCreating`，安裝逾時 | kind 節點內連 gcr.io 很慢，主機本身正常 | [`scripts/image-pull-helper.sh`](scripts/image-pull-helper.sh)：在主機 `docker pull` 後以 `ctr images import` 匯入節點 |
+| `kind load docker-image` 失敗：`content digest ... not found` | kind 與 Docker containerd image store 的 `--all-platforms` 相容性問題 | 改用 `docker save --platform linux/amd64 \| ctr -n k8s.io images import` |
+| KServe webhook `connection refused`，controller CrashLoopBackOff（`leader election lost`） | WSL 虛擬磁碟偶發延遲，etcd 回應超過 10 秒，lease 續約失敗 | 單一 replica 不需要 leader election：`--leader-elect=false`（已寫入 `01-setup-cluster.sh`） |
+| `protocolVersion: v2` 的 isvc 一直沒 Ready | 未指定 runtime 時 KServe 改選 MLServer（數 GB 映像檔） | 指定 `runtime: kserve-sklearnserver`（同時支援 V1/V2） |
+| V1 curl 回 `Expected 2D array, got scalar array` | 少了 `Content-Type: application/json` | 加上 header |
+| istiod 無法排程 | 預設 memory request 2Gi | `ISTIOD_EXTRA_ARGS` 降為 256Mi |
 
 ```bash
 kubectl describe isvc sklearn-iris -n lab2

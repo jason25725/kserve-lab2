@@ -4,7 +4,7 @@ source "$(dirname "$0")/common.sh"
 exec > >(tee "${RESULTS}/02-deploy-and-infer.log") 2>&1
 
 banner "Deploy InferenceService"
-run kubectl apply -n "${NS}" -f "${REPO_ROOT}/manifests/01-sklearn-iris.yaml"
+apply_retry -n "${NS}" -f "${REPO_ROOT}/manifests/01-sklearn-iris.yaml"
 wait_isvc_rollout sklearn-iris
 run kubectl get isvc sklearn-iris -n "${NS}"
 run kubectl get pods -n "${NS}" -l serving.kserve.io/inferenceservice=sklearn-iris

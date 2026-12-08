@@ -1,0 +1,121 @@
+
+[1;33m==== Free memory: delete sklearn-iris from steps 2-3 (KEEP_IRIS=true to skip) ====[0m
+
+[1;36m$ kubectl delete isvc sklearn-iris -n lab2 --ignore-not-found[0m
+
+[1;33m==== Deploy sklearn-iris-autoscale (minReplicas 1, maxReplicas 5, concurrency target 1) ====[0m
+
+[1;36m$ kubectl apply -n lab2 -f /mnt/c/Users/ECL/Desktop/CMJason/Course/開源軟體開發/Week11 - MLOps Kubernetes/kserve-lab2/manifests/04-sklearn-iris-autoscale.yaml[0m
+inferenceservice.serving.kserve.io/sklearn-iris-autoscale unchanged
+
+[1;36m$ kubectl get isvc sklearn-iris-autoscale -n lab2[0m
+NAME                     URL                                              READY   PREV   LATEST   PREVROLLEDOUTREVISION   LATESTREADYREVISION                      AGE
+sklearn-iris-autoscale   http://sklearn-iris-autoscale.lab2.example.com   True           100                              sklearn-iris-autoscale-predictor-00002   8m6s
+
+[1;33m==== Warm-up: wait for one ready pod and a successful request ====[0m
+warm-up request: HTTP 200
+
+[1;33m==== Replicas before load ====[0m
+
+[1;36m$ kubectl get pods -n lab2 -l serving.kserve.io/inferenceservice=sklearn-iris-autoscale[0m
+NAME                                                              READY   STATUS    RESTARTS   AGE
+sklearn-iris-autoscale-predictor-00002-deployment-955fb74bcrn7z   2/2     Running   0          83s
+
+[1;33m==== Load test: 90s, concurrency 20  (replica samples every 3s) ====[0m
+TIME        DESIRED   ACTUAL     PODS    READY
+23:37:23          1        1        1        1
+23:37:27          5        1        5        1
+23:37:31          5        1        5        1
+23:37:35          5        1        5        1
+23:37:39          5        1        5        1
+23:37:43          5        1        5        1
+23:37:46          5        1        5        1
+23:37:53          5        1        5        1
+23:38:08          5        1        5        1
+23:38:13          5        1        5        1
+23:38:28          5        1        5        1
+23:38:32          5        1        5        1
+23:38:37          5        1        5        5
+23:38:40          5        5        5        5
+23:38:45          5        5        5        5
+---- load finished, keep watching scale-down for 90s ----
+23:39:12          5        5        5        5
+23:39:17          5        5        5        5
+23:39:21          5        5        5        5
+23:39:25          2        2        2        1
+23:39:29          1        1        1        1
+23:39:33          1        1        1        1
+23:39:39          1        1        1        1
+23:39:44          1        1        1        1
+23:39:48          1        1        1        1
+23:39:51          1        1        1        1
+23:39:55          1        1        1        1
+23:39:59          1        1        1        1
+23:40:03          1        1        1        1
+23:40:07          1        1        1        1
+23:40:11          1        1        1        1
+23:40:14          1        1        1        1
+23:40:18          1        1        1        1
+23:40:21          1        1        1        1
+23:40:25          1        1        1        1
+
+[1;33m==== Load-test report ====[0m
+
+Summary:
+  Total:	92.8218 secs
+  Slowest:	11.9064 secs
+  Fastest:	0.0111 secs
+  Average:	0.3658 secs
+  Requests/sec:	54.0714
+  
+  Total data:	105399 bytes
+  Size/request:	21 bytes
+
+Response time histogram:
+  0.011 [1]	|
+  1.201 [4809]	|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
+  2.390 [129]	|■
+  3.580 [21]	|
+  4.769 [3]	|
+  5.959 [16]	|
+  7.148 [12]	|
+  8.338 [10]	|
+  9.527 [7]	|
+  10.717 [0]	|
+  11.906 [11]	|
+
+
+Latency distribution:
+  10% in 0.0994 secs
+  25% in 0.1280 secs
+  50% in 0.2001 secs
+  75% in 0.2985 secs
+  90% in 0.5151 secs
+  95% in 0.8775 secs
+  99% in 4.7726 secs
+
+Details (average, fastest, slowest):
+  DNS+dialup:	0.0000 secs, 0.0111 secs, 11.9064 secs
+  DNS-lookup:	0.0000 secs, 0.0000 secs, 0.0019 secs
+  req write:	0.0001 secs, 0.0000 secs, 0.1942 secs
+  resp wait:	0.3649 secs, 0.0102 secs, 11.9059 secs
+  resp read:	0.0004 secs, 0.0000 secs, 1.0497 secs
+
+Status code distribution:
+  [200]	5019 responses
+
+
+
+
+[1;33m==== Knative autoscaler view ====[0m
+
+[1;36m$ kubectl get kpa -n lab2 -l serving.kserve.io/inferenceservice=sklearn-iris-autoscale[0m
+NAME                                     DESIREDSCALE   ACTUALSCALE   READY   REASON
+sklearn-iris-autoscale-predictor-00001   0              0             False   NoTraffic
+sklearn-iris-autoscale-predictor-00002   1              1             True    
+
+[1;36m$ kubectl get pods -n lab2 -l serving.kserve.io/inferenceservice=sklearn-iris-autoscale[0m
+NAME                                                              READY   STATUS    RESTARTS   AGE
+sklearn-iris-autoscale-predictor-00002-deployment-955fb74bcrn7z   2/2     Running   0          4m29s
+
+Logs saved to results/04-autoscale.log and results/04-hey-report.txt

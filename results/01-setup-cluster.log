@@ -1,0 +1,171 @@
+
+[1;33m==== kind cluster ====[0m
+
+[1;36m$ kubectl get nodes -o wide[0m
+NAME                   STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION                      CONTAINER-RUNTIME
+kserve-control-plane   Ready    control-plane   28m   v1.34.0   172.18.0.2    <none>        Debian GNU/Linux 12 (bookworm)   6.18.33.2-microsoft-standard-WSL2   containerd://2.1.3
+
+[1;33m==== KServe v0.21.0 source (install scripts) ====[0m
+
+[1;33m==== Install cert-manager, Istio, Knative, KServe (serverless) ====[0m
+
+========================================
+  Installation Plan
+========================================
+
+📋 Method: helm
+📦 Types: kserve
+
+Common Dependencies:
+  - Cert-Manager
+
+Will install:
+  • KServe (serverless mode)
+    - Dependencies: Istio, Knative
+    - With ClusterServingRuntimes
+
+========================================
+
+[INFO] Installing dependencies...
+==========================================
+Install KServe Knative Mode dependencies only
+==========================================
+[INFO] Installing Helm v3.16.3 for linux/amd64...
+[INFO] Helm v3.16.3 is already installed in /home/ecl/kserve-src/bin
+[INFO] Installing Kustomize v5.8.1 for linux/amd64...
+[INFO] Kustomize v5.8.1 is already installed in /home/ecl/kserve-src/bin (>= v5.8.1)
+[INFO] Installing yq v4.52.1 for linux/amd64...
+[INFO] yq v4.52.1 is already installed in /home/ecl/kserve-src/bin (>= v4.52.1)
+[INFO] cert-manager is already installed. Use --reinstall to reinstall.
+[INFO] Istio is already installed. Use --reinstall to reinstall.
+[INFO] Istio IngressClass 'istio' already exists. Use --reinstall to recreate.
+[INFO] Network layer: istio
+[INFO] Knative Operator is already installed. Checking Knative Serving...
+[INFO] Knative Serving is already deployed. Use --reinstall to reinstall.
+==========================================
+✅ Installation completed successfully!
+==========================================
+[SUCCESS] Dependencies installed
+[INFO] Installing: kserve...
+[INFO] Determining shared resources configuration (KSERVE=true, LLMISVC=false)...
+[INFO] [Helm] First install (kserve only) - kserve-resources will create shared resources
+[INFO] KServe is enabled
+[INFO] Installing KServe v0.21.0 from OCI registry...
+[INFO] Installing kserve-crd...
+Release "kserve-crd" does not exist. Installing it now.
+Pulled: ghcr.io/kserve/charts/kserve-crd:v0.21.0
+Digest: sha256:c8cebeaa0ecda5afa63c2a7e11de8f1e0f9ff7665eec1930b086e94850937bf1
+I1208 23:01:04.842418   19914 warnings.go:110] "Warning: unrecognized format \"int64\""
+I1208 23:01:04.891764   19914 warnings.go:110] "Warning: unrecognized format \"int32\""
+I1208 23:01:04.891876   19914 warnings.go:110] "Warning: unrecognized format \"int64\""
+I1208 23:01:04.892278   19914 warnings.go:110] "Warning: unrecognized format \"int32\""
+I1208 23:01:04.892295   19914 warnings.go:110] "Warning: unrecognized format \"int64\""
+I1208 23:01:05.218051   19914 warnings.go:110] "Warning: unrecognized format \"int32\""
+I1208 23:01:05.218369   19914 warnings.go:110] "Warning: unrecognized format \"int64\""
+I1208 23:01:05.225360   19914 warnings.go:110] "Warning: unrecognized format \"int64\""
+I1208 23:01:05.225687   19914 warnings.go:110] "Warning: unrecognized format \"int32\""
+I1208 23:01:09.023715   19914 warnings.go:110] "Warning: unrecognized format \"int32\""
+I1208 23:01:09.024323   19914 warnings.go:110] "Warning: unrecognized format \"int64\""
+NAME: kserve-crd
+LAST DEPLOYED: Tue Dec  8 23:01:02 2026
+NAMESPACE: kserve
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+[INFO] Installing kserve-resources...
+Release "kserve-resources" does not exist. Installing it now.
+Pulled: ghcr.io/kserve/charts/kserve-resources:v0.21.0
+Digest: sha256:2d189c8c9d51e1ad658f9a973eaf9ea73b251305e7f93507adb1b559303f1e9a
+NAME: kserve-resources
+LAST DEPLOYED: Tue Dec  8 23:01:15 2026
+NAMESPACE: kserve
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+[SUCCESS] Successfully installed KServe
+[INFO] Waiting for KServe controllers to be ready...
+[INFO] Waiting for deployment 'kserve-controller-manager' in namespace 'kserve' to be available...
+deployment.apps/kserve-controller-manager condition met
+[SUCCESS] Deployment 'kserve-controller-manager' in namespace 'kserve' is available!
+[SUCCESS] KServe is ready!
+[INFO] Installing Runtimes(true) and LLMISVC configs(false)...
+Release "kserve-runtime-configs" does not exist. Installing it now.
+Pulled: ghcr.io/kserve/charts/kserve-runtime-configs:v0.21.0
+Digest: sha256:d33c0b14334bf4e4e2ae5594c2bd6e8820e9d0397fa76ec726889f8eecd10f4c
+NAME: kserve-runtime-configs
+LAST DEPLOYED: Tue Dec  8 23:02:12 2026
+NAMESPACE: kserve
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+NOTES:
+Thank you for installing kserve-runtime-configs.
+
+Your release is named kserve-runtime-configs.
+
+To learn more about the release, try:
+
+  $ helm status kserve-runtime-configs
+  $ helm get all kserve-runtime-configs
+  ✓ ClusterServingRuntimes: Enabled
+  ✗ LLMInferenceServiceConfigs: Disabled
+[SUCCESS] Successfully installed Runtimes/LLMISVC configs
+[SUCCESS] Installation complete: kserve
+
+========================================
+  ✅ Installation Complete!
+========================================
+
+📝 Verify installation:
+   kubectl get pods -n kserve
+
+📚 Documentation:
+   https://kserve.github.io/website/
+
+========================================
+
+[1;33m==== Installed components ====[0m
+
+[1;36m$ kubectl get pods -n cert-manager[0m
+NAME                                       READY   STATUS    RESTARTS        AGE
+cert-manager-9cdb9969-qmdm8                1/1     Running   1 (8m56s ago)   27m
+cert-manager-cainjector-5fb67577f8-8bnjp   1/1     Running   0               27m
+cert-manager-webhook-8f49bfccc-vqbjh       1/1     Running   0               27m
+
+[1;36m$ kubectl get pods -n istio-system[0m
+NAME                                    READY   STATUS    RESTARTS   AGE
+istio-ingressgateway-588f444bbb-vxbx4   1/1     Running   0          25m
+istiod-7486cff774-4tzld                 1/1     Running   0          26m
+
+[1;36m$ kubectl get pods -n knative-serving[0m
+NAME                                    READY   STATUS      RESTARTS        AGE
+activator-78766476d7-9wcdx              1/1     Running     1 (4m16s ago)   14m
+autoscaler-6b69c854bb-nnltt             1/1     Running     1 (5m1s ago)    14m
+autoscaler-hpa-74c8f5dbb5-vv8d8         1/1     Running     0               2m12s
+cleanup-serving-serving-1.21.1-bj57z    0/1     Completed   0               2m3s
+controller-56c5679bd6-2kgjl             1/1     Running     1 (5m45s ago)   14m
+net-istio-controller-5548f6bf7c-htzpw   1/1     Running     0               2m13s
+net-istio-webhook-6d8bb76d5b-cmf8w      1/1     Running     0               2m13s
+webhook-55d4f6bfb-mfqks                 1/1     Running     1 (5m28s ago)   13m
+
+[1;36m$ kubectl get pods -n kserve[0m
+NAME                                        READY   STATUS    RESTARTS   AGE
+kserve-controller-manager-8b45f845b-cjqn9   2/2     Running   0          65s
+
+[1;36m$ kubectl get clusterservingruntimes[0m
+NAME                                 DISABLED   MODELTYPE     CONTAINERS         AGE
+kserve-autogluonserver               false      autogluon     kserve-container   3s
+kserve-huggingfaceserver             false      huggingface   kserve-container   3s
+kserve-huggingfaceserver-multinode   false      huggingface   kserve-container   3s
+kserve-lgbserver                     false      lightgbm      kserve-container   3s
+kserve-mlserver                      false      sklearn       kserve-container   3s
+kserve-paddleserver                  false      paddle        kserve-container   3s
+kserve-pmmlserver                    false      pmml          kserve-container   3s
+kserve-predictiveserver              false      sklearn       kserve-container   3s
+kserve-sklearnserver                 false      sklearn       kserve-container   3s
+kserve-tensorflow-serving            false      tensorflow    kserve-container   3s
+kserve-torchserve                    false      pytorch       kserve-container   3s
+kserve-tritonserver                  false      tensorrt      kserve-container   3s
+kserve-vllmserver                    false      vLLM          kserve-container   3s
+kserve-xgbserver                     false      xgboost       kserve-container   3s
+error: error parsing STDIN: error converting YAML to JSON: yaml: control characters are not allowed

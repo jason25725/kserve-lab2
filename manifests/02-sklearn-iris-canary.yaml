@@ -13,6 +13,7 @@ spec:
     minReplicas: 1
     maxReplicas: 3
     model:
+      runtime: kserve-sklearnserver   # sklearn server (V1+V2); without it v2 selects the large MLServer image
       modelFormat:
         name: sklearn
       protocolVersion: v2

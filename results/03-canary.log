@@ -1,0 +1,30 @@
+
+[1;33m==== Apply canary (model-2, canaryTrafficPercent: 20) ====[0m
+
+[1;36m$ kubectl apply -n lab2 -f /mnt/c/Users/ECL/Desktop/CMJason/Course/開源軟體開發/Week11 - MLOps Kubernetes/kserve-lab2/manifests/02-sklearn-iris-canary.yaml[0m
+inferenceservice.serving.kserve.io/sklearn-iris unchanged
+
+[1;36m$ kubectl get isvc sklearn-iris -n lab2[0m
+NAME           URL                                    READY   PREV   LATEST   PREVROLLEDOUTREVISION          LATESTREADYREVISION            AGE
+sklearn-iris   http://sklearn-iris.lab2.example.com   True    80     20       sklearn-iris-predictor-00001   sklearn-iris-predictor-00002   9m6s
+
+[1;36m$ kubectl get revisions -n lab2 -l serving.knative.dev/configuration=sklearn-iris-predictor[0m
+NAME                           CONFIG NAME              GENERATION   READY   REASON   ACTUAL REPLICAS   DESIRED REPLICAS
+sklearn-iris-predictor-00001   sklearn-iris-predictor   1            True             1                 1
+sklearn-iris-predictor-00002   sklearn-iris-predictor   2            True             1                 1
+
+[1;36m$ kubectl get pods -n lab2 -l serving.kserve.io/inferenceservice=sklearn-iris[0m
+NAME                                                       READY   STATUS    RESTARTS   AGE
+sklearn-iris-predictor-00001-deployment-77bd8496d6-5clcx   2/2     Running   0          8m56s
+sklearn-iris-predictor-00002-deployment-864fc986ff-fw4px   2/2     Running   0          3m12s
+
+[1;33m==== Send 100 requests ====[0m
+HTTP 200: 100/100
+
+[1;33m==== Requests served per revision (counted from each revision's kserve-container access log) ====[0m
+REVISION                           STORAGE_URI                                                REQUESTS    SHARE
+sklearn-iris-predictor-00001       gs://kfserving-examples/models/sklearn/1.0/model                 82      82%
+sklearn-iris-predictor-00002       gs://kfserving-examples/models/sklearn/1.0/model-2               18      18%
+total counted: 100 (expected about 80% previous / 20% latest)
+
+Log saved to results/03-canary.log

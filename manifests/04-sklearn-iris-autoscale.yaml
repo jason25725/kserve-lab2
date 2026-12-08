@@ -1,7 +1,7 @@
 # Step 4 - Autoscaling (Knative Pod Autoscaler, request-based)
 # scaleMetric: concurrency, scaleTarget: 1  -> aim for ~1 in-flight request per pod,
 # so `hey -c 20` drives the predictor towards maxReplicas.
-# minReplicas: 0 also demonstrates scale-to-zero after the load stops.
+# minReplicas: 1 keeps one warm pod (a cold start from zero takes ~2 min on a small kind node).
 apiVersion: serving.kserve.io/v1beta1
 kind: InferenceService
 metadata:
@@ -11,11 +11,12 @@ metadata:
     autoscaling.knative.dev/scale-down-delay: "0s"
 spec:
   predictor:
-    minReplicas: 0
+    minReplicas: 1
     maxReplicas: 5
     scaleMetric: concurrency
     scaleTarget: 1
     model:
+      runtime: kserve-sklearnserver   # sklearn server (V1+V2); without it v2 selects the large MLServer image
       modelFormat:
         name: sklearn
       storageUri: gs://kfserving-examples/models/sklearn/1.0/model
