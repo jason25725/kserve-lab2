@@ -135,6 +135,8 @@ Argo CD Application（`argocd/application.yaml`）追蹤本 repo 的 `gitops/skl
 | Promote | 移除 `canaryTrafficPercent` → 100% 到 00002（[log](results/03-canary-promote.log)） |
 | Autoscaling（90s，concurrency 20） | Ready replicas **1 → 5 → 1**；5019 個請求全部 HTTP 200，約 54 req/s（[log](results/04-autoscale.log)、[hey](results/04-hey-report.txt)） |
 
+> 截圖由 [`tools/log2png.py`](tools/log2png.py) 將 `results/` 中的實際終端機輸出轉成圖片（未修改內容）。
+
 ### 1. KServe Deployment（READY=True）
 ![isvc ready](screenshots/01-isvc-ready.png)
 
@@ -146,6 +148,7 @@ Argo CD Application（`argocd/application.yaml`）追蹤本 repo 的 `gitops/skl
 
 ### 4. Autoscaling（負載測試期間 replica 變化）
 ![autoscale](screenshots/04-autoscale.png)
+![autoscale report](screenshots/04b-autoscale-report.png)
 
 ### Bonus：Argo CD
 ![argocd](screenshots/05-argocd-synced.png)
