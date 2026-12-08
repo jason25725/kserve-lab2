@@ -133,9 +133,10 @@ Argo CD Application（`argocd/application.yaml`）追蹤本 repo 的 `gitops/skl
 | V2 `POST /v2/models/sklearn-iris/infer` | `outputs: [{"name":"output-0","datatype":"INT32","shape":[2],"data":[1,1]}]` |
 | Canary（`canaryTrafficPercent: 20`，100 個請求） | `PREV 80 / LATEST 20`；revision 00001（model）**78** 個、00002（model-2）**22** 個（[log](results/03-canary.log)） |
 | Promote | 移除 `canaryTrafficPercent` → 100% 到 00002（[log](results/03-canary-promote.log)） |
+| Bonus：Argo CD v3.6.2 | Application `sklearn-iris-gitops` **Synced / Healthy**，isvc `READY=True`，推論 `{"predictions":[1,1]}`（[log](results/05-argocd.log)） |
 | Autoscaling（90s，concurrency 20） | Ready replicas **1 → 5 → 1**；5019 個請求全部 HTTP 200，約 54 req/s（[log](results/04-autoscale.log)、[hey](results/04-hey-report.txt)） |
 
-> 截圖由 [`tools/log2png.py`](tools/log2png.py) 將 `results/` 中的實際終端機輸出轉成圖片（未修改內容）。
+> 為了確保截圖可讀性，截圖由 [`tools/log2png.py`](tools/log2png.py) 將 `results/` 中的實際終端機輸出轉成圖片（未修改內容）。
 
 ### 1. KServe Deployment（READY=True）
 ![isvc ready](screenshots/01-isvc-ready.png)
@@ -150,7 +151,7 @@ Argo CD Application（`argocd/application.yaml`）追蹤本 repo 的 `gitops/skl
 ![autoscale](screenshots/04-autoscale.png)
 ![autoscale report](screenshots/04b-autoscale-report.png)
 
-### Bonus：Argo CD
+### Bonus：Argo CD（GitOps 同步 InferenceService）
 ![argocd](screenshots/05-argocd-synced.png)
 
 完整文字輸出見 [`results/`](results/)。
@@ -166,6 +167,7 @@ Argo CD Application（`argocd/application.yaml`）追蹤本 repo 的 `gitops/skl
 | KServe webhook `connection refused`，controller CrashLoopBackOff（`leader election lost`） | WSL 虛擬磁碟偶發延遲，etcd 回應超過 10 秒，lease 續約失敗 | 單一 replica 不需要 leader election：`--leader-elect=false`（已寫入 `01-setup-cluster.sh`） |
 | `protocolVersion: v2` 的 isvc 一直沒 Ready | 未指定 runtime 時 KServe 改選 MLServer（數 GB 映像檔） | 指定 `runtime: kserve-sklearnserver`（同時支援 V1/V2） |
 | V1 curl 回 `Expected 2D array, got scalar array` | 少了 `Content-Type: application/json` | 加上 header |
+| Argo CD `ComparisonError ... lookup argocd-repo-server ... i/o timeout` | 節點負載高時叢集內 DNS 查詢逾時 | application controller 改用 repo-server 的 ClusterIP（`ARGOCD_APPLICATION_CONTROLLER_REPO_SERVER`，已寫入 `05-argocd.sh`） |
 | istiod 無法排程 | 預設 memory request 2Gi | `ISTIOD_EXTRA_ARGS` 降為 256Mi |
 
 ```bash

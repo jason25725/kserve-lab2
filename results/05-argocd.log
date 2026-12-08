@@ -1,0 +1,175 @@
+
+[1;33m==== Free memory: delete step-4 InferenceService ====[0m
+
+[1;36m$ kubectl delete isvc sklearn-iris-autoscale -n lab2 --ignore-not-found[0m
+inferenceservice.serving.kserve.io "sklearn-iris-autoscale" deleted from lab2 namespace
+
+[1;33m==== Install Argo CD v3.6.2 ====[0m
+namespace/argocd created
+
+[1;36m$ kubectl apply -n argocd --server-side --force-conflicts -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.2/manifests/install.yaml[0m
+Warning: unrecognized format "int64"
+customresourcedefinition.apiextensions.k8s.io/applications.argoproj.io serverside-applied
+customresourcedefinition.apiextensions.k8s.io/applicationsets.argoproj.io serverside-applied
+customresourcedefinition.apiextensions.k8s.io/appprojects.argoproj.io serverside-applied
+serviceaccount/argocd-application-controller serverside-applied
+serviceaccount/argocd-applicationset-controller serverside-applied
+serviceaccount/argocd-dex-server serverside-applied
+serviceaccount/argocd-notifications-controller serverside-applied
+serviceaccount/argocd-redis serverside-applied
+serviceaccount/argocd-repo-server serverside-applied
+serviceaccount/argocd-server serverside-applied
+role.rbac.authorization.k8s.io/argocd-application-controller serverside-applied
+role.rbac.authorization.k8s.io/argocd-applicationset-controller serverside-applied
+role.rbac.authorization.k8s.io/argocd-dex-server serverside-applied
+role.rbac.authorization.k8s.io/argocd-notifications-controller serverside-applied
+role.rbac.authorization.k8s.io/argocd-redis serverside-applied
+role.rbac.authorization.k8s.io/argocd-server serverside-applied
+clusterrole.rbac.authorization.k8s.io/argocd-application-controller serverside-applied
+clusterrole.rbac.authorization.k8s.io/argocd-applicationset-controller serverside-applied
+clusterrole.rbac.authorization.k8s.io/argocd-server serverside-applied
+rolebinding.rbac.authorization.k8s.io/argocd-application-controller serverside-applied
+rolebinding.rbac.authorization.k8s.io/argocd-applicationset-controller serverside-applied
+rolebinding.rbac.authorization.k8s.io/argocd-dex-server serverside-applied
+rolebinding.rbac.authorization.k8s.io/argocd-notifications-controller serverside-applied
+rolebinding.rbac.authorization.k8s.io/argocd-redis serverside-applied
+rolebinding.rbac.authorization.k8s.io/argocd-server serverside-applied
+clusterrolebinding.rbac.authorization.k8s.io/argocd-application-controller serverside-applied
+clusterrolebinding.rbac.authorization.k8s.io/argocd-applicationset-controller serverside-applied
+clusterrolebinding.rbac.authorization.k8s.io/argocd-server serverside-applied
+configmap/argocd-cm serverside-applied
+configmap/argocd-cmd-params-cm serverside-applied
+configmap/argocd-gpg-keys-cm serverside-applied
+configmap/argocd-notifications-cm serverside-applied
+configmap/argocd-rbac-cm serverside-applied
+configmap/argocd-ssh-known-hosts-cm serverside-applied
+configmap/argocd-tls-certs-cm serverside-applied
+secret/argocd-notifications-secret serverside-applied
+secret/argocd-secret serverside-applied
+Warning: spec.SessionAffinity is ignored for headless services
+service/argocd-application-controller serverside-applied
+service/argocd-applicationset-controller serverside-applied
+service/argocd-dex-server serverside-applied
+service/argocd-metrics serverside-applied
+service/argocd-notifications-controller-metrics serverside-applied
+service/argocd-redis serverside-applied
+service/argocd-repo-server serverside-applied
+service/argocd-server serverside-applied
+service/argocd-server-metrics serverside-applied
+deployment.apps/argocd-applicationset-controller serverside-applied
+deployment.apps/argocd-dex-server serverside-applied
+deployment.apps/argocd-notifications-controller serverside-applied
+deployment.apps/argocd-redis serverside-applied
+deployment.apps/argocd-repo-server serverside-applied
+deployment.apps/argocd-server serverside-applied
+statefulset.apps/argocd-application-controller serverside-applied
+networkpolicy.networking.k8s.io/argocd-application-controller-network-policy serverside-applied
+networkpolicy.networking.k8s.io/argocd-applicationset-controller-network-policy serverside-applied
+networkpolicy.networking.k8s.io/argocd-dex-server-network-policy serverside-applied
+networkpolicy.networking.k8s.io/argocd-notifications-controller-network-policy serverside-applied
+networkpolicy.networking.k8s.io/argocd-redis-network-policy serverside-applied
+networkpolicy.networking.k8s.io/argocd-repo-server-network-policy serverside-applied
+networkpolicy.networking.k8s.io/argocd-server-network-policy serverside-applied
+
+[1;36m$ kubectl rollout status -n argocd deploy/argocd-server --timeout=600s[0m
+Waiting for deployment "argocd-server" rollout to finish: 0 of 1 updated replicas are available...
+deployment "argocd-server" successfully rolled out
+
+[1;36m$ kubectl rollout status -n argocd deploy/argocd-repo-server --timeout=600s[0m
+Waiting for deployment "argocd-repo-server" rollout to finish: 0 of 1 updated replicas are available...
+deployment "argocd-repo-server" successfully rolled out
+
+[1;36m$ kubectl rollout status -n argocd statefulset/argocd-application-controller --timeout=600s[0m
+partitioned roll out complete: 1 new pods have been updated...
+
+[1;33m==== Create the Application (repo: https://github.com/jason25725/kserve-lab2.git) ====[0m
+application.argoproj.io/sklearn-iris-gitops created
+
+[1;33m==== Wait for Synced / Healthy ====[0m
+23:56:06 sync=? health=?
+23:56:12 sync=? health=?
+23:56:18 sync=? health=?
+23:56:24 sync=? health=?
+23:56:30 sync=? health=?
+23:56:37 sync=OutOfSync health=Missing
+23:56:56 sync=OutOfSync health=Missing
+23:57:16 sync=OutOfSync health=Missing
+23:57:33 sync=OutOfSync health=Missing
+23:57:40 sync=OutOfSync health=Missing
+23:57:47 sync=OutOfSync health=Missing
+23:58:18 sync=OutOfSync health=Missing
+23:58:25 sync=OutOfSync health=Missing
+23:58:30 sync=OutOfSync health=Missing
+23:58:36 sync=OutOfSync health=Missing
+23:58:42 sync=OutOfSync health=Missing
+23:58:48 sync=OutOfSync health=Missing
+23:59:07 sync=OutOfSync health=Missing
+23:59:20 sync=OutOfSync health=Missing
+23:59:40 sync=OutOfSync health=Missing
+23:59:47 sync=OutOfSync health=Missing
+23:59:53 sync=OutOfSync health=Missing
+23:59:58 sync=OutOfSync health=Missing
+00:00:04 sync=OutOfSync health=Missing
+00:00:09 sync=OutOfSync health=Missing
+00:00:15 sync=OutOfSync health=Missing
+00:00:20 sync=OutOfSync health=Missing
+00:00:33 sync=OutOfSync health=Missing
+00:00:39 sync=OutOfSync health=Missing
+00:00:45 sync=OutOfSync health=Missing
+00:00:50 sync=OutOfSync health=Missing
+00:00:56 sync=OutOfSync health=Missing
+00:01:03 sync=OutOfSync health=Missing
+00:01:08 sync=OutOfSync health=Missing
+00:01:14 sync=OutOfSync health=Missing
+00:01:19 sync=OutOfSync health=Missing
+00:01:25 sync=Synced health=Progressing
+00:01:30 sync=Synced health=Progressing
+00:01:37 sync=Synced health=Progressing
+00:01:42 sync=Synced health=Progressing
+00:01:53 sync=Synced health=Progressing
+00:02:00 sync=Synced health=Progressing
+00:02:06 sync=Synced health=Progressing
+00:02:18 sync=Synced health=Progressing
+00:02:23 sync=Synced health=Progressing
+00:02:29 sync=Synced health=Progressing
+00:02:35 sync=Synced health=Progressing
+00:03:09 sync=Synced health=Progressing
+00:03:16 sync=Synced health=Progressing
+00:03:22 sync=Synced health=Progressing
+00:03:27 sync=Synced health=Progressing
+00:03:33 sync=Synced health=Progressing
+00:03:39 sync=Synced health=Progressing
+00:03:44 sync=Synced health=Progressing
+00:03:50 sync=Synced health=Progressing
+00:04:04 sync=Synced health=Progressing
+00:04:19 sync=Synced health=Progressing
+00:04:24 sync=Synced health=Progressing
+00:04:30 sync=Synced health=Progressing
+00:04:36 sync=Synced health=Progressing
+00:04:41 sync=Synced health=Progressing
+00:04:47 sync=Synced health=Progressing
+00:04:53 sync=Synced health=Progressing
+00:05:05 sync=Synced health=Progressing
+00:05:11 sync=Synced health=Progressing
+00:05:17 sync=Synced health=Healthy
+
+[1;36m$ kubectl get applications -n argocd[0m
+NAME                  SYNC STATUS   HEALTH STATUS
+sklearn-iris-gitops   Synced        Healthy
+
+[1;36m$ kubectl get isvc -n lab2-gitops[0m
+NAME                  URL                                                  READY   PREV   LATEST   PREVROLLEDOUTREVISION   LATESTREADYREVISION                   AGE
+sklearn-iris-gitops   http://sklearn-iris-gitops.lab2-gitops.example.com   True           100                              sklearn-iris-gitops-predictor-00001   3m56s
+
+[1;33m==== Inference on the Argo CD-managed InferenceService ====[0m
+
+[1;36m$ curl -s -H Host: sklearn-iris-gitops.lab2-gitops.example.com -H Content-Type: application/json http://localhost:8080/v1/models/sklearn-iris-gitops:predict -d @/mnt/c/Users/ECL/Desktop/CMJason/Course/開源軟體開發/Week11 - MLOps Kubernetes/kserve-lab2/test-data/iris-input.json[0m
+{"predictions":[1,1]}
+
+Argo CD UI (for the screenshot):
+  kubectl port-forward -n argocd svc/argocd-server 8443:443
+  open https://localhost:8443   user: admin
+  password: <redacted>
+
+GitOps promote demo: change storageUri in gitops/sklearn-iris/inferenceservice.yaml to .../model-2,
+git commit + push, then watch:  kubectl get application -n argocd -w   and   kubectl get isvc -n lab2-gitops

@@ -20,6 +20,13 @@ run kubectl rollout status -n argocd deploy/argocd-server --timeout=600s
 run kubectl rollout status -n argocd deploy/argocd-repo-server --timeout=600s
 run kubectl rollout status -n argocd statefulset/argocd-application-controller --timeout=600s
 
+# On an overloaded kind node in-cluster DNS lookups can time out ("lookup argocd-repo-server ... i/o timeout");
+# point the application controller at the repo-server ClusterIP so manifest generation doesn't depend on DNS.
+REPO_SERVER_IP=$(kubectl get svc -n argocd argocd-repo-server -o jsonpath='{.spec.clusterIP}')
+run kubectl set env -n argocd statefulset/argocd-application-controller \
+  "ARGOCD_APPLICATION_CONTROLLER_REPO_SERVER=${REPO_SERVER_IP}:8081"
+run kubectl rollout status -n argocd statefulset/argocd-application-controller --timeout=600s
+
 banner "Create the Application (repo: ${REPO_URL})"
 sed "s#REPO_URL#${REPO_URL}#" "${REPO_ROOT}/argocd/application.yaml" | kubectl apply -f -
 
@@ -47,7 +54,8 @@ cat <<EOF
 Argo CD UI (for the screenshot):
   kubectl port-forward -n argocd svc/argocd-server 8443:443
   open https://localhost:8443   user: admin
-  password: $(kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d)
+  password (not saved to the log):
+    kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d
 
 GitOps promote demo: change storageUri in gitops/sklearn-iris/inferenceservice.yaml to .../model-2,
 git commit + push, then watch:  kubectl get application -n argocd -w   and   kubectl get isvc -n lab2-gitops

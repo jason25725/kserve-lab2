@@ -15,7 +15,7 @@ import tempfile
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 ANSI = re.compile(r"\x1b\[([0-9;]*)m")
 COLORS = {"33": "#e5c07b", "36": "#56b6c2", "32": "#98c379", "31": "#e06c75"}
-WIDTH, CHAR_W, LINE_H = 1400, 8.25, 19  # px, Consolas 15px
+WIDTH, CHAR_W, LINE_H = 1400, 8.25, 19  # px, Consolas 15px (width: --width)
 
 
 def to_html(line: str) -> str:
@@ -45,6 +45,7 @@ def main() -> None:
     p.add_argument("--start", help="first line containing this text")
     p.add_argument("--end", help="stop before the first later line containing this text")
     p.add_argument("--title", default="ecl@LAPTOP: ~/kserve-lab2")
+    p.add_argument("--width", type=int, default=WIDTH)
     a = p.parse_args()
 
     lines = open(a.log, encoding="utf-8").read().rstrip("\n").split("\n")
@@ -55,7 +56,8 @@ def main() -> None:
     while lines and not plain[-1].strip():
         lines.pop(); plain.pop()
 
-    cols = int((WIDTH - 48) / CHAR_W)
+    width = a.width
+    cols = int((width - 48) / CHAR_W)
     rows = sum(max(1, math.ceil(len(ln) / cols)) for ln in plain)
     height = rows * LINE_H + 90
 
@@ -72,10 +74,10 @@ pre{{margin:0;padding:14px 24px;color:#d4d4d4;font:15px/{LINE_H}px Consolas,'Min
         src = f.name
     out = os.path.abspath(a.png)
     subprocess.run([EDGE, "--headless=new", "--disable-gpu", "--hide-scrollbars",
-                    f"--window-size={WIDTH},{height}", f"--screenshot={out}", "file:///" + src.replace("\\", "/")],
+                    f"--window-size={width},{height}", f"--screenshot={out}", "file:///" + src.replace("\\", "/")],
                    check=True, capture_output=True)
     os.unlink(src)
-    print(f"{out}  ({WIDTH}x{height}, {len(lines)} lines)")
+    print(f"{out}  ({width}x{height}, {len(lines)} lines)")
 
 
 if __name__ == "__main__":

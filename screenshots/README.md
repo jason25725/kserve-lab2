@@ -9,3 +9,4 @@
 | `03-canary-split.png` | `PREV 80 / LATEST 20`，每個 revision 請求數 82 / 18 | `results/03-canary.log` |
 | `04-autoscale.png` | 負載測試期間 replica 數量 1 → 5 → 1 | `results/04-autoscale.log` |
 | `04b-autoscale-report.png` | 5019 個請求全部 HTTP 200、最終 KPA 狀態 | `results/04-autoscale.log` |
+| `05-argocd-synced.png` | （Bonus）Argo CD Application `Synced / Healthy`、isvc `READY=True`、推論 `[1,1]` | `results/05-argocd.log` |
