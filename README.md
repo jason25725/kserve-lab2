@@ -154,6 +154,10 @@ Argo CD Application（`argocd/application.yaml`）追蹤本 repo 的 `gitops/skl
 ### Bonus：Argo CD（GitOps 同步 InferenceService）
 ![argocd](screenshots/05-argocd-synced.png)
 
+Argo CD 網頁介面（瀏覽器實際截圖）：Application `Synced` / `Healthy`，資源樹中可見由 Git 同步的 InferenceService 及其 Knative 資源。
+
+![argocd ui](screenshots/05b-argocd-ui.png)
+
 完整文字輸出見 [`results/`](results/)。
 
 ## Troubleshooting

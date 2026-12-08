@@ -10,3 +10,4 @@
 | `04-autoscale.png` | 負載測試期間 replica 數量 1 → 5 → 1 | `results/04-autoscale.log` |
 | `04b-autoscale-report.png` | 5019 個請求全部 HTTP 200、最終 KPA 狀態 | `results/04-autoscale.log` |
 | `05-argocd-synced.png` | （Bonus）Argo CD Application `Synced / Healthy`、isvc `READY=True`、推論 `[1,1]` | `results/05-argocd.log` |
+| `05b-argocd-ui.png` | （Bonus）Argo CD 網頁介面：Synced / Healthy 與資源樹（瀏覽器實際截圖） | Argo CD UI |
